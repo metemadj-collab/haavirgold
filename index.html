@@ -102,9 +102,9 @@ summary{cursor:pointer;font-weight:600}
   <div class="full"><label for="price">قیمت هر گرم طلا</label><div class="field"><input id="price" inputmode="decimal" placeholder="مثلاً 4,500,000"><span class="unit cu">تومان</span></div></div>
   <div class="full"><label for="wt">وزن طلا</label><div class="field"><input id="wt" inputmode="decimal" placeholder="مثلاً 5.25"><span class="unit">گرم</span></div></div>
   <div><label for="wage">درصد اجرت</label><div class="field"><input id="wage" inputmode="decimal" placeholder="0"><span class="unit">٪</span></div></div>
-  <div><label for="profit">درصد سود</label><div class="field"><input id="profit" inputmode="decimal" placeholder="0"><span class="unit">٪</span></div></div>
-  <div class="full"><label for="tax">درصد مالیات</label><div class="field"><input id="tax" inputmode="decimal" placeholder="0"><span class="unit">٪</span></div></div>
-  <div class="full"><label>مبنای محاسبه‌ی مالیات</label><div class="seg" id="tm"><button data-t="all">روی کل قیمت پایه</button><button data-t="wp">فقط روی اجرت و سود</button></div></div>
+  <div><label for="profit">درصد سود</label><div class="field"><input id="profit" inputmode="decimal" placeholder="0" value="7"><span class="unit">٪</span></div></div>
+  <div class="full"><label for="tax">درصد مالیات</label><div class="field"><input id="tax" inputmode="decimal" placeholder="0" value="10"><span class="unit">٪</span></div></div>
+  <div class="full"><label>مبنای محاسبه‌ی مالیات</label><div class="seg" id="tm"><button data-t="wp">فقط روی اجرت و سود</button><button data-t="all">روی کل مبلغ</button></div></div>
  </div>
 </div>
 
@@ -122,8 +122,8 @@ summary{cursor:pointer;font-weight:600}
  <details>
   <summary>راهنما: اجرت، سود و مالیات یعنی چه؟</summary>
   <p><b>اجرت:</b> هزینه‌ی ساخت و دستمزد زرگر که معمولاً به‌صورت درصدی از قیمت خالص طلا گرفته می‌شود.</p>
-  <p><b>سود:</b> سهم فروشنده. مقدار آن بین فروشندگان فرق می‌کند و می‌توانید درباره‌اش بپرسید.</p>
-  <p><b>مالیات:</b> مالیات بر ارزش افزوده. مبنای آن را از دکمه‌های بالا می‌توانید عوض کنید و هر دو حالت را مقایسه کنید. مبنای قانونی را از حسابدار یا منبع رسمی بپرسید.</p>
+  <p><b>سود:</b> سهم فروشنده. در بازار ایران معمولاً ۷٪ از مجموع ارزش طلا و اجرت است و سقف مجاز آن هم ۷٪ ذکر می‌شود.</p>
+  <p><b>مالیات:</b> مالیات بر ارزش افزوده، ۱۰٪ فقط روی اجرت و سود فروشنده. خود طلا معاف است. حالت دیگر برای مقایسه است و مبنای قانونی را از حسابدار یا منبع رسمی بپرسید.</p>
   <p><b>چه بپرسید؟</b> قیمت روز هر گرم، درصد اجرت، درصد سود و مبنای مالیات را از فروشنده بخواهید و با فاکتور مقایسه کنید.</p>
  </details>
 </div>
@@ -133,7 +133,7 @@ summary{cursor:pointer;font-weight:600}
 
 <script>
 var $=function(i){return document.getElementById(i)};
-var root=document.documentElement,S={accent:"gold",mode:"dark",cur:"تومان",taxMode:"all"};var LAST=null;
+var root=document.documentElement,S={accent:"gold",mode:"dark",cur:"تومان",taxMode:"wp"};var LAST=null;
 var ACC={gold:"#c9951c",emerald:"#1f9d74",rose:"#d6456b",sapphire:"#2f6fd6",violet:"#7c4ddb"};
 try{var s=JSON.parse(localStorage.getItem("gc")||"null");if(s)S=Object.assign(S,s)}catch(e){}
 function save(){try{localStorage.setItem("gc",JSON.stringify(S))}catch(e){}}
@@ -146,14 +146,14 @@ function money(n){return fmt.format(Math.round(n))+" "+S.cur}
 function pc(x,t){return t>0?fmt2.format(x/t*100)+"٪":"۰٪"}
 function calc(){
  var p=num($("price").value),w=num($("wt").value),a=num($("wage").value),b=num($("profit").value),t=num($("tax").value);
- var base=p*w,wa=base*a/100,pr=base*b/100,tAll=base*t/100,tWP=(wa+pr)*t/100,wp=S.taxMode==="wp";
+ var base=p*w,wa=base*a/100,pr=(base+wa)*b/100,tAll=(base+wa+pr)*t/100,tWP=(wa+pr)*t/100,wp=S.taxMode==="wp";
  var tx=wp?tWP:tAll,total=base+wa+pr+tx,alt=base+wa+pr+(wp?tAll:tWP),add=wa+pr+tx;
  LAST={p:p,w:w,a:a,b:b,t:t,base:base,wa:wa,pr:pr,tx:tx,total:total,wp:wp};
  $("tot").textContent=fmt.format(Math.round(total));
  var r=[["قیمت پایه","<i>"+fmt2.format(p)+" × "+fmt2.format(w)+" گرم</i>",base],
   ["اجرت","<i>"+fmt2.format(a)+"٪</i>",wa],
   ["سود","<i>"+fmt2.format(b)+"٪</i>",pr],
-  ["مالیات","<i>"+fmt2.format(t)+"٪ "+(wp?"روی اجرت و سود":"روی قیمت پایه")+"</i>",tx]];
+  ["مالیات","<i>"+fmt2.format(t)+"٪ "+(wp?"روی اجرت و سود":"روی کل مبلغ")+"</i>",tx]];
  var h=r.map(function(x){return '<div class="row"><span class="k">'+x[0]+x[1]+'</span><span>'+money(x[2])+'</span></div>'}).join("");
  h+='<div class="row"><span class="k">مجموع افزوده‌ها</span><span>'+money(add)+'</span></div>';
  h+='<div class="row sum"><span>مبلغ نهایی</span><span>'+money(total)+'</span></div>';
@@ -164,9 +164,9 @@ function calc(){
  e+='<h2 style="margin-top:14px">سهم هر بخش از مبلغ کل</h2>';
  [["قیمت پایه",base],["اجرت",wa],["سود",pr],["مالیات",tx]].forEach(function(x){
   e+='<div class="row" style="border:0;padding:4px 0"><span class="k">'+x[0]+'</span><span>'+pc(x[1],total)+'</span></div><div class="bar"><span style="width:'+(total>0?x[1]/total*100:0)+'%"></span></div>'});
- e+='<div class="note">اگر مالیات '+(wp?"روی کل قیمت پایه":"فقط روی اجرت و سود")+' حساب شود، مبلغ نهایی می‌شود <b>'+money(alt)+'</b>.</div>';
+ e+='<div class="note">اگر مالیات '+(wp?"روی کل مبلغ (طلا + اجرت + سود)":"فقط روی اجرت و سود")+' حساب شود، مبلغ نهایی می‌شود <b>'+money(alt)+'</b>.</div>';
  $("extra").innerHTML=e}
-function report(){var L=LAST;if(!L)return"";return ["🪙 فاکتور محاسبه‌ی طلا","تاریخ: "+new Date().toLocaleString("fa-IR"),"قیمت هر گرم: "+money(L.p),"وزن: "+fmt2.format(L.w)+" گرم","قیمت پایه: "+money(L.base),"اجرت ("+fmt2.format(L.a)+"٪): "+money(L.wa),"سود ("+fmt2.format(L.b)+"٪): "+money(L.pr),"مالیات ("+fmt2.format(L.t)+"٪ "+(L.wp?"روی اجرت و سود":"روی قیمت پایه")+"): "+money(L.tx),"مبلغ نهایی: "+money(L.total),"قیمت واقعی هر گرم: "+(L.w?money(L.total/L.w):"—")].join(String.fromCharCode(10))}
+function report(){var L=LAST;if(!L)return"";return ["🪙 فاکتور محاسبه‌ی طلا","تاریخ: "+new Date().toLocaleString("fa-IR"),"قیمت هر گرم: "+money(L.p),"وزن: "+fmt2.format(L.w)+" گرم","قیمت پایه: "+money(L.base),"اجرت ("+fmt2.format(L.a)+"٪): "+money(L.wa),"سود ("+fmt2.format(L.b)+"٪): "+money(L.pr),"مالیات ("+fmt2.format(L.t)+"٪ "+(L.wp?"روی اجرت و سود":"روی کل مبلغ")+"): "+money(L.tx),"مبلغ نهایی: "+money(L.total),"قیمت واقعی هر گرم: "+(L.w?money(L.total/L.w):"—")].join(String.fromCharCode(10))}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},1800)}
 function copyTxt(t){
  try{navigator.clipboard.writeText(t).then(function(){toast("کپی شد")},function(){fb(t)})}catch(e){fb(t)}}
